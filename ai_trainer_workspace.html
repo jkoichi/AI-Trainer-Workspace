@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ja" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Trainer Workspace</title>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 font-sans antialiased">
+
+  <!-- =========================================================
+       TOP HEADER BAR (App Title + 20-Min Sprint Timer + Theme)
+       ========================================================= -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-800/90 backdrop-blur border-b border-slate-200 dark:border-slate-700 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+            AI Trainer Workspace
+          </h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">ローカル自動保存・個人用ワークスペース</p>
+        </div>
+      </div>
+
+      <!-- Compact 20-Minute Focus Sprint Timer -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-slate-100 dark:bg-slate-700/70 px-3 py-1.5 rounded-2xl border border-slate-200 dark:border-slate-600">
+        <!-- Mode Toggle (20m Work / 5m Break) -->
+        <div class="flex items-center bg-white dark:bg-slate-800 rounded-xl p-0.5 border border-slate-200 dark:border-slate-600 text-xs font-medium">
+          <button id="btnModeWork" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white transition">作業 20分</button>
+          <button id="btnModeBreak" type="button" class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">休憩 5分</button>
+        </div>
+
+        <!-- Timer Display -->
+        <div id="timerDisplay" class="font-mono text-lg sm:text-xl font-bold text-slate-900 dark:text-white tabular-nums w-16 text-center">
+          20:00
+        </div>
+
+        <!-- Timer Controls -->
+        <div class="flex items-center gap-1">
+          <button id="btnTimerToggle" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-sm">
+            開始
+          </button>
+          <button id="btnTimerReset" type="button" title="タイマーをリセット" class="p-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Divider -->
+        <div class="hidden sm:block h-5 w-px bg-slate-300 dark:bg-slate-600"></div>
+
+        <!-- Daily Sprint Counter -->
+        <div class="flex items-center gap-1.5 text-xs">
+          <span class="text-slate-600 dark:text-slate-300 font-medium">本日のスプリント:</span>
+          <span id="sprintCountText" class="font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">0 / 10 本</span>
+          <div class="flex items-center gap-0.5 ml-1">
+            <button id="btnSprintMinus" type="button" title="1本減らす" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 hover:bg-slate-200 dark:hover:bg-slate-600 flex items-center justify-center font-bold text-slate-600 dark:text-slate-300 transition">-</button>
+            <button id="btnSprintPlus" type="button" title="1本増やす" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 hover:bg-slate-200 dark:hover:bg-slate-600 flex items-center justify-center font-bold text-slate-600 dark:text-slate-300 transition">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Light/Dark Mode Toggle -->
+      <button id="btnThemeToggle" type="button" title="ライト/ダークモード切替" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 transition">
+        <!-- Sun Icon (shown in dark mode) -->
+        <svg id="iconSun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+        </svg>
+        <!-- Moon Icon (shown in light mode) -->
+        <svg id="iconMoon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Main Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-2 border-t border-slate-100 dark:border-slate-700/60 pt-2">
+      <button id="tabBtnEditor" type="button" class="px-4 py-2 text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-900/20 transition flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+        </svg>
+        Justification エディタ
+      </button>
+      <button id="tabBtnEarnings" type="button" class="px-4 py-2 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        収益・タスク管理
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN CONTENT AREA
+       ========================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- =======================================================
+         TAB 1: JUSTIFICATION EDITOR & WORD COUNTER
+         ======================================================= -->
+    <section id="panelEditor" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Left / Main Column (8 cols on lg) -->
+      <div class="lg:col-span-8 flex flex-col gap-5">
+        
+        <!-- Word Count & Progress Card -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div class="flex items-baseline gap-4">
+              <div>
+                <span id="wordCountNum" class="text-3xl font-bold text-slate-900 dark:text-white tabular-nums">0</span>
+                <span class="text-sm font-medium text-slate-500 dark:text-slate-400 ml-1">語 (words)</span>
+              </div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">
+                文字数: <span id="charCountNum" class="font-semibold text-slate-700 dark:text-slate-300 tabular-nums">0</span>
+              </div>
+            </div>
+
+            <!-- Status Badge -->
+            <div id="wordStatusBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+              あと 100 語
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-3 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden mb-3">
+            <div id="wordProgressBar" class="h-full bg-amber-500 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+          </div>
+
+          <!-- Threshold Settings -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-3">
+              <label class="flex items-center gap-1.5">
+                <span>最低ライン:</span>
+                <input id="inputMinWords" type="number" min="10" max="1000" value="100" class="w-16 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-800 dark:text-slate-100 font-semibold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <span>語</span>
+              </label>
+              <label class="flex items-center gap-1.5">
+                <span>目標ライン:</span>
+                <input id="inputTargetWords" type="number" min="10" max="2000" value="120" class="w-16 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-800 dark:text-slate-100 font-semibold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <span>語</span>
+              </label>
+            </div>
+            <span class="text-[11px] text-slate-400 dark:text-slate-500">下書きは自動保存されます</span>
+          </div>
+        </div>
+
+        <!-- Textarea Editor Card -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="justificationTextarea" class="text-sm font-bold text-slate-800 dark:text-slate-100">
+              英語 Justification 執筆エリア
+            </label>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnCopyText" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-sm flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+                </svg>
+                コピー
+              </button>
+              <button id="btnSaveHistory" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-sm flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+                </svg>
+                履歴に保存
+              </button>
+              <button id="btnClearEditor" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-slate-600 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-300 text-xs font-semibold transition">
+                クリア
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="justificationTextarea"
+            rows="11"
+            placeholder="Write your English justification here... (e.g., My rating for the AI summary is Not at all Helpful...)"
+            class="w-full p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"
+          ></textarea>
+
+          <!-- Quick-Insert Phrase Chips -->
+          <div>
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+              クイック挿入フレーズ（クリックで末尾に追加）:
+            </p>
+            <div id="phraseChipsContainer" class="flex flex-wrap gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar (4 cols on lg) -->
+      <div class="lg:col-span-4 flex flex-col gap-5">
+        
+        <!-- Evaluation Checklist Card -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              評価チェックリスト
+            </h2>
+            <button id="btnResetChecklist" type="button" class="text-xs text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition">
+              リセット
+            </button>
+          </div>
+          <div id="checklistContainer" class="space-y-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Saved History Card -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              保存済み履歴
+            </h2>
+            <span id="historyCountBadge" class="text-xs text-slate-400 dark:text-slate-500">0 件</span>
+          </div>
+          <div id="historyList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =======================================================
+         TAB 2: MULTI-CURRENCY EARNINGS TRACKER
+         ======================================================= -->
+    <section id="panelEarnings" class="hidden flex-col gap-6">
+      
+      <!-- Top Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">本日の合計 (円換算)</p>
+          <p id="summaryToday" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tabular-nums">¥0</p>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">今月の合計 (円換算)</p>
+          <p id="summaryMonth" class="text-2xl sm:text-3xl font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">¥0</p>
+        </div>
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">全期間の合計 (円換算)</p>
+          <p id="summaryAllTime" class="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">¥0</p>
+        </div>
+      </div>
+
+      <!-- Editable Exchange Rate Bar -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl px-5 py-3.5 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+          <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+          </svg>
+          為替レート設定（自動保存）
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs">
+          <label class="flex items-center gap-1.5">
+            <span class="font-semibold text-slate-600 dark:text-slate-300">1 GBP (£) =</span>
+            <input id="rateGBP" type="number" step="0.1" min="1" class="w-20 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-semibold text-right focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <span class="text-slate-500">円</span>
+          </label>
+          <label class="flex items-center gap-1.5">
+            <span class="font-semibold text-slate-600 dark:text-slate-300">1 USD ($) =</span>
+            <input id="rateUSD" type="number" step="0.1" min="1" class="w-20 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-semibold text-right focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <span class="text-slate-500">円</span>
+          </label>
+          <label class="flex items-center gap-1.5">
+            <span class="font-semibold text-slate-600 dark:text-slate-300">1 EUR (€) =</span>
+            <input id="rateEUR" type="number" step="0.1" min="1" class="w-20 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-semibold text-right focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <span class="text-slate-500">円</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Add Earning Entry Form -->
+      <form id="earningForm" class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+        <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 mb-4">新しい報酬を記録</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+          
+          <div class="lg:col-span-2">
+            <label for="inputDate" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">日付</label>
+            <input id="inputDate" type="date" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="inputPlatform" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">プラットフォーム</label>
+            <select id="inputPlatform" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Prolific">Prolific</option>
+              <option value="Alignerr">Alignerr</option>
+              <option value="uTest">uTest</option>
+              <option value="UserTesting">UserTesting</option>
+              <option value="Uber AI">Uber AI</option>
+              <option value="RWS">RWS</option>
+              <option value="Mindrift">Mindrift</option>
+              <option value="Truelancer AI">Truelancer AI</option>
+              <option value="Respondent">Respondent</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="inputCurrency" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">通貨</label>
+            <select id="inputCurrency" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="GBP">GBP (£)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="JPY">JPY (¥)</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="inputAmount" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">金額</label>
+            <input id="inputAmount" type="number" step="0.01" min="0.01" placeholder="12.50" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="inputMemo" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">メモ（任意）</label>
+            <input id="inputMemo" type="text" placeholder="AI Inbox Eval 等" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div class="lg:col-span-2">
+            <button type="submit" class="w-full px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-sm">
+              記録を追加
+            </button>
+          </div>
+
+        </div>
+      </form>
+
+      <!-- Earnings Log Table -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">報酬履歴一覧</h2>
+          <button id="btnExportCSV" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            CSV出力
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-700/50 text-xs font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                <th class="py-3 px-4">日付</th>
+                <th class="py-3 px-4">プラットフォーム</th>
+                <th class="py-3 px-4 text-right">元金額</th>
+                <th class="py-3 px-4 text-right">円換算</th>
+                <th class="py-3 px-4">メモ</th>
+                <th class="py-3 px-4 text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="earningsTableBody" class="divide-y divide-slate-100 dark:divide-slate-700 text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =========================================================
+       APPLICATION JAVASCRIPT
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------
+         1. CONSTANTS & STORAGE KEYS
+         ------------------------------------------------------- */
+      const KEYS = {
+        THEME: 'aitw_theme',
+        SPRINT: 'aitw_sprint_data',
+        DRAFT: 'aitw_justification_draft',
+        THRESHOLDS: 'aitw_word_thresholds',
+        CHECKLIST: 'aitw_checklist_state',
+        HISTORY: 'aitw_justification_history',
+        RATES: 'aitw_exchange_rates',
+        EARNINGS: 'aitw_earnings_log'
+      };
+
+      const PHRASE_CHIPS = [
+        'My rating for the AI summary is Not at all Helpful.',
+        'The actual email is from [sender] to [recipient], so the summary must be written for [recipient].',
+        'There is a hallucination in the summary.',
+        'There is no mention of [topic] in the email.',
+        'The most important point that the AI should generate is'
+      ];
+
+      const CHECKLIST_ITEMS = [
+        '送信者・受信者の立場（視点）は合っているか',
+        'ハルシネーション（本文にない情報）がないか確認したか',
+        '重要な経歴・前提情報の欠落を指摘したか',
+        '最優先アクション（返信・日程調整など）に触れたか',
+        '自分の自然な言葉で書けているか（不自然な記号なし）'
+      ];
+
+      const CURRENCY_SYMBOLS = {
+        GBP: '£',
+        USD: '$',
+        EUR: '€',
+        JPY: '¥'
+      };
+
+      /* -------------------------------------------------------
+         2. UTILITY FUNCTIONS
+         ------------------------------------------------------- */
+      function getTodayStr() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          console.error('Failed to save to localStorage:', e);
+        }
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        const bgClass =
+          type === 'success'
+            ? 'bg-emerald-600 text-white'
+            : type === 'warning'
+            ? 'bg-amber-600 text-white'
+            : 'bg-slate-800 dark:bg-slate-700 text-white';
+
+        toast.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold ${bgClass} transition-all duration-300 opacity-0 translate-y-2`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('opacity-0', 'translate-y-2');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 2600);
+      }
+
+      function countWords(text) {
+        const trimmed = text.trim();
+        if (!trimmed) return 0;
+        return trimmed.split(/\s+/).filter(Boolean).length;
+      }
+
+      function formatJPY(amount) {
+        return '¥' + Math.round(amount).toLocaleString('ja-JP');
+      }
+
+      function playGentleChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.16 + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.55);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.16);
+            osc.stop(now + idx * 0.16 + 0.6);
+          });
+        } catch (e) {
+          // Ignore audio errors if blocked by browser policy
+        }
+      }
+
+      /* -------------------------------------------------------
+         3. THEME (LIGHT / DARK MODE)
+         ------------------------------------------------------- */
+      const htmlEl = document.documentElement;
+      const btnThemeToggle = document.getElementById('btnThemeToggle');
+      const iconSun = document.getElementById('iconSun');
+      const iconMoon = document.getElementById('iconMoon');
+
+      function applyTheme(theme) {
+        if (theme === 'dark') {
+          htmlEl.classList.add('dark');
+          iconSun.classList.remove('hidden');
+          iconMoon.classList.add('hidden');
+        } else {
+          htmlEl.classList.remove('dark');
+          iconSun.classList.add('hidden');
+          iconMoon.classList.remove('hidden');
+        }
+        localStorage.setItem(KEYS.THEME, theme);
+      }
+
+      const savedTheme = localStorage.getItem(KEYS.THEME) || 'light';
+      applyTheme(savedTheme);
+
+      btnThemeToggle.addEventListener('click', () => {
+        const next = htmlEl.classList.contains('dark') ? 'light' : 'dark';
+        applyTheme(next);
+      });
+
+      /* -------------------------------------------------------
+         4. TAB NAVIGATION
+         ------------------------------------------------------- */
+      const tabBtnEditor = document.getElementById('tabBtnEditor');
+      const tabBtnEarnings = document.getElementById('tabBtnEarnings');
+      const panelEditor = document.getElementById('panelEditor');
+      const panelEarnings = document.getElementById('panelEarnings');
+
+      function switchTab(tab) {
+        const activeClasses = ['border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400', 'bg-indigo-50/50', 'dark:bg-indigo-900/20'];
+        const inactiveClasses = ['border-transparent', 'text-slate-500', 'dark:text-slate-400'];
+
+        if (tab === 'editor') {
+          panelEditor.classList.remove('hidden');
+          panelEarnings.classList.add('hidden');
+          panelEarnings.classList.remove('flex');
+          tabBtnEditor.classList.add(...activeClasses);
+          tabBtnEditor.classList.remove(...inactiveClasses);
+          tabBtnEarnings.classList.remove(...activeClasses);
+          tabBtnEarnings.classList.add(...inactiveClasses);
+        } else {
+          panelEditor.classList.add('hidden');
+          panelEarnings.classList.remove('hidden');
+          panelEarnings.classList.add('flex');
+          tabBtnEarnings.classList.add(...activeClasses);
+          tabBtnEarnings.classList.remove(...inactiveClasses);
+          tabBtnEditor.classList.remove(...activeClasses);
+          tabBtnEditor.classList.add(...inactiveClasses);
+        }
+      }
+
+      tabBtnEditor.addEventListener('click', () => switchTab('editor'));
+      tabBtnEarnings.addEventListener('click', () => switchTab('earnings'));
+
+      /* -------------------------------------------------------
+         5. 20-MINUTE FOCUS SPRINT TIMER
+         ------------------------------------------------------- */
+      const WORK_SECONDS = 20 * 60;
+      const BREAK_SECONDS = 5 * 60;
+
+      let timerMode = 'work'; // 'work' | 'break'
+      let remainingSeconds = WORK_SECONDS;
+      let timerInterval = null;
+
+      const btnModeWork = document.getElementById('btnModeWork');
+      const btnModeBreak = document.getElementById('btnModeBreak');
+      const timerDisplay = document.getElementById('timerDisplay');
+      const btnTimerToggle = document.getElementById('btnTimerToggle');
+      const btnTimerReset = document.getElementById('btnTimerReset');
+      const sprintCountText = document.getElementById('sprintCountText');
+      const btnSprintMinus = document.getElementById('btnSprintMinus');
+      const btnSprintPlus = document.getElementById('btnSprintPlus');
+
+      // Load or reset daily sprint count
+      let sprintData = loadJSON(KEYS.SPRINT, { date: getTodayStr(), count: 0 });
+      if (sprintData.date !== getTodayStr()) {
+        sprintData = { date: getTodayStr(), count: 0 };
+        saveJSON(KEYS.SPRINT, sprintData);
+      }
+
+      function renderSprintCount() {
+        sprintCountText.textContent = `${sprintData.count} / 10 本`;
+      }
+
+      function updateSprintCount(delta) {
+        sprintData.date = getTodayStr();
+        sprintData.count = Math.max(0, sprintData.count + delta);
+        saveJSON(KEYS.SPRINT, sprintData);
+        renderSprintCount();
+      }
+
+      function renderTimer() {
+        const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+        const secs = String(remainingSeconds % 60).padStart(2, '0');
+        timerDisplay.textContent = `${mins}:${secs}`;
+      }
+
+      function setTimerMode(mode) {
+        stopTimer();
+        timerMode = mode;
+        remainingSeconds = mode === 'work' ? WORK_SECONDS : BREAK_SECONDS;
+        renderTimer();
+
+        if (mode === 'work') {
+          btnModeWork.className = 'px-2.5 py-1 rounded-lg bg-indigo-600 text-white transition';
+          btnModeBreak.className = 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition';
+        } else {
+          btnModeBreak.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white transition';
+          btnModeWork.className = 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition';
+        }
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        btnTimerToggle.textContent = '開始';
+      }
+
+      function startTimer() {
+        if (timerInterval) return;
+        btnTimerToggle.textContent = '一時停止';
+        timerInterval = setInterval(() => {
+          if (remainingSeconds > 0) {
+            remainingSeconds -= 1;
+            renderTimer();
+          } else {
+            stopTimer();
+            playGentleChime();
+            if (timerMode === 'work') {
+              updateSprintCount(1);
+              showToast('20分スプリント完了！お疲れさまでした（+1本）', 'success');
+              setTimerMode('break');
+            } else {
+              showToast('5分休憩が終了しました。次のスプリントへ！', 'info');
+              setTimerMode('work');
+            }
+          }
+        }, 1000);
+      }
+
+      btnModeWork.addEventListener('click', () => setTimerMode('work'));
+      btnModeBreak.addEventListener('click', () => setTimerMode('break'));
+      btnTimerToggle.addEventListener('click', () => {
+        if (timerInterval) stopTimer();
+        else startTimer();
+      });
+      btnTimerReset.addEventListener('click', () => {
+        stopTimer();
+        remainingSeconds = timerMode === 'work' ? WORK_SECONDS : BREAK_SECONDS;
+        renderTimer();
+      });
+      btnSprintMinus.addEventListener('click', () => updateSprintCount(-1));
+      btnSprintPlus.addEventListener('click', () => updateSprintCount(1));
+
+      renderTimer();
+      renderSprintCount();
+
+      /* -------------------------------------------------------
+         6. TAB 1: JUSTIFICATION EDITOR & WORD COUNTER
+         ------------------------------------------------------- */
+      const textarea = document.getElementById('justificationTextarea');
+      const wordCountNum = document.getElementById('wordCountNum');
+      const charCountNum = document.getElementById('charCountNum');
+      const wordStatusBadge = document.getElementById('wordStatusBadge');
+      const wordProgressBar = document.getElementById('wordProgressBar');
+      const inputMinWords = document.getElementById('inputMinWords');
+      const inputTargetWords = document.getElementById('inputTargetWords');
+      const btnCopyText = document.getElementById('btnCopyText');
+      const btnSaveHistory = document.getElementById('btnSaveHistory');
+      const btnClearEditor = document.getElementById('btnClearEditor');
+      const phraseChipsContainer = document.getElementById('phraseChipsContainer');
+      const checklistContainer = document.getElementById('checklistContainer');
+      const btnResetChecklist = document.getElementById('btnResetChecklist');
+      const historyList = document.getElementById('historyList');
+      const historyCountBadge = document.getElementById('historyCountBadge');
+
+      // Load thresholds & draft
+      let thresholds = loadJSON(KEYS.THRESHOLDS, { min: 100, target: 120 });
+      inputMinWords.value = thresholds.min;
+      inputTargetWords.value = thresholds.target;
+      textarea.value = localStorage.getItem(KEYS.DRAFT) || '';
+
+      function updateWordStats() {
+        const text = textarea.value;
+        const words = countWords(text);
+        const chars = text.length;
+        const minW = Math.max(1, parseInt(inputMinWords.value, 10) || 100);
+        const targetW = Math.max(minW, parseInt(inputTargetWords.value, 10) || 120);
+
+        wordCountNum.textContent = words;
+        charCountNum.textContent = chars;
+
+        const pct = Math.min(100, Math.round((words / targetW) * 100));
+        wordProgressBar.style.width = `${pct}%`;
+
+        if (words < minW) {
+          wordStatusBadge.textContent = `あと ${minW - words} 語`;
+          wordStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+          wordProgressBar.className = 'h-full bg-amber-500 transition-all duration-300 rounded-full';
+        } else if (words < targetW) {
+          wordStatusBadge.textContent = `最低ラインクリア！目標まであと ${targetW - words} 語`;
+          wordStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
+          wordProgressBar.className = 'h-full bg-blue-500 transition-all duration-300 rounded-full';
+        } else {
+          wordStatusBadge.textContent = '目標クリア！提出OK';
+          wordStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+          wordProgressBar.className = 'h-full bg-emerald-500 transition-all duration-300 rounded-full';
+        }
+      }
+
+      textarea.addEventListener('input', () => {
+        localStorage.setItem(KEYS.DRAFT, textarea.value);
+        updateWordStats();
+      });
+
+      function onThresholdChange() {
+        thresholds = {
+          min: Math.max(10, parseInt(inputMinWords.value, 10) || 100),
+          target: Math.max(10, parseInt(inputTargetWords.value, 10) || 120)
+        };
+        saveJSON(KEYS.THRESHOLDS, thresholds);
+        updateWordStats();
+      }
+
+      inputMinWords.addEventListener('change', onThresholdChange);
+      inputTargetWords.addEventListener('change', onThresholdChange);
+
+      // Copy button (using execCommand for reliable iframe compatibility)
+      btnCopyText.addEventListener('click', () => {
+        if (!textarea.value.trim()) {
+          showToast('コピーするテキストがありません', 'warning');
+          return;
+        }
+        try {
+          textarea.select();
+          document.execCommand('copy');
+          textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+          showToast('クリップボードにコピーしました！', 'success');
+        } catch (e) {
+          showToast('コピーに失敗しました', 'warning');
+        }
+      });
+
+      // Clear button
+      btnClearEditor.addEventListener('click', () => {
+        if (!textarea.value) return;
+        textarea.value = '';
+        localStorage.setItem(KEYS.DRAFT, '');
+        updateWordStats();
+        showToast('エディタをクリアしました', 'info');
+      });
+
+      // Render Phrase Chips
+      PHRASE_CHIPS.forEach((phrase) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'text-left text-xs px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700/80 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-slate-700 dark:text-slate-200 hover:text-indigo-700 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-600 transition';
+        btn.textContent = phrase;
+        btn.addEventListener('click', () => {
+          const current = textarea.value;
+          const spacer = current && !current.endsWith(' ') && !current.endsWith('\n') ? ' ' : '';
+          textarea.value = current + spacer + phrase + ' ';
+          localStorage.setItem(KEYS.DRAFT, textarea.value);
+          updateWordStats();
+          textarea.focus();
+        });
+        phraseChipsContainer.appendChild(btn);
+      });
+
+      // Evaluation Checklist
+      let checklistState = loadJSON(KEYS.CHECKLIST, CHECKLIST_ITEMS.map(() => false));
+
+      function renderChecklist() {
+        checklistContainer.innerHTML = '';
+        CHECKLIST_ITEMS.forEach((labelText, idx) => {
+          const label = document.createElement('label');
+          label.className = 'flex items-start gap-2.5 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = Boolean(checklistState[idx]);
+          cb.className = 'mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-600';
+          cb.addEventListener('change', () => {
+            checklistState[idx] = cb.checked;
+            saveJSON(KEYS.CHECKLIST, checklistState);
+            span.classList.toggle('line-through', cb.checked);
+            span.classList.toggle('text-slate-400', cb.checked);
+          });
+
+          const span = document.createElement('span');
+          span.className = `text-xs leading-snug ${cb.checked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}`;
+          span.textContent = labelText;
+
+          label.appendChild(cb);
+          label.appendChild(span);
+          checklistContainer.appendChild(label);
+        });
+      }
+
+      btnResetChecklist.addEventListener('click', () => {
+        checklistState = CHECKLIST_ITEMS.map(() => false);
+        saveJSON(KEYS.CHECKLIST, checklistState);
+        renderChecklist();
+        showToast('チェックリストをリセットしました', 'info');
+      });
+
+      // Saved Justification History
+      let historyItems = loadJSON(KEYS.HISTORY, []);
+
+      function renderHistory() {
+        historyCountBadge.textContent = `${historyItems.length} 件`;
+        historyList.innerHTML = '';
+
+        if (historyItems.length === 0) {
+          historyList.innerHTML = '<p class="text-xs text-slate-400 dark:text-slate-500 text-center py-6">保存された履歴はまだありません</p>';
+          return;
+        }
+
+        historyItems.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'p-3 rounded-xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 flex flex-col gap-1.5';
+
+          const header = document.createElement('div');
+          header.className = 'flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400';
+          header.innerHTML = `<span>${item.timestamp}</span><span class="font-semibold text-indigo-600 dark:text-indigo-400">${item.words} 語</span>`;
+
+          const snippet = document.createElement('p');
+          snippet.className = 'text-xs text-slate-700 dark:text-slate-200 line-clamp-2 break-words';
+          snippet.textContent = item.text;
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center justify-end gap-2 mt-1';
+
+          const btnLoad = document.createElement('button');
+          btnLoad.type = 'button';
+          btnLoad.className = 'text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline';
+          btnLoad.textContent = '読込';
+          btnLoad.addEventListener('click', () => {
+            textarea.value = item.text;
+            localStorage.setItem(KEYS.DRAFT, item.text);
+            updateWordStats();
+            showToast('履歴からエディタに読み込みました', 'info');
+          });
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'text-[11px] font-semibold text-rose-500 hover:underline';
+          btnDel.textContent = '削除';
+          btnDel.addEventListener('click', () => {
+            historyItems = historyItems.filter((h) => h.id !== item.id);
+            saveJSON(KEYS.HISTORY, historyItems);
+            renderHistory();
+            showToast('履歴を削除しました', 'info');
+          });
+
+          actions.appendChild(btnLoad);
+          actions.appendChild(btnDel);
+
+          card.appendChild(header);
+          card.appendChild(snippet);
+          card.appendChild(actions);
+          historyList.appendChild(card);
+        });
+      }
+
+      btnSaveHistory.addEventListener('click', () => {
+        const text = textarea.value.trim();
+        if (!text) {
+          showToast('保存するテキストを入力してください', 'warning');
+          return;
+        }
+        const now = new Date();
+        const ts = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        historyItems.unshift({
+          id: Date.now(),
+          timestamp: ts,
+          words: countWords(text),
+          text: text
+        });
+        // Keep latest 50 items
+        if (historyItems.length > 50) historyItems.pop();
+        saveJSON(KEYS.HISTORY, historyItems);
+        renderHistory();
+        showToast('履歴に保存しました！', 'success');
+      });
+
+      updateWordStats();
+      renderChecklist();
+      renderHistory();
+
+      /* -------------------------------------------------------
+         7. TAB 2: MULTI-CURRENCY EARNINGS TRACKER
+         ------------------------------------------------------- */
+      const summaryToday = document.getElementById('summaryToday');
+      const summaryMonth = document.getElementById('summaryMonth');
+      const summaryAllTime = document.getElementById('summaryAllTime');
+      const rateGBP = document.getElementById('rateGBP');
+      const rateUSD = document.getElementById('rateUSD');
+      const rateEUR = document.getElementById('rateEUR');
+      const earningForm = document.getElementById('earningForm');
+      const inputDate = document.getElementById('inputDate');
+      const inputPlatform = document.getElementById('inputPlatform');
+      const inputCurrency = document.getElementById('inputCurrency');
+      const inputAmount = document.getElementById('inputAmount');
+      const inputMemo = document.getElementById('inputMemo');
+      const earningsTableBody = document.getElementById('earningsTableBody');
+      const btnExportCSV = document.getElementById('btnExportCSV');
+
+      inputDate.value = getTodayStr();
+
+      let rates = loadJSON(KEYS.RATES, { GBP: 195, USD: 153, EUR: 162, JPY: 1 });
+      rateGBP.value = rates.GBP;
+      rateUSD.value = rates.USD;
+      rateEUR.value = rates.EUR;
+
+      let earnings = loadJSON(KEYS.EARNINGS, []);
+
+      function convertToJPY(amount, currency) {
+        if (currency === 'JPY') return amount;
+        const r = rates[currency] || 1;
+        return amount * r;
+      }
+
+      function renderEarnings() {
+        const todayStr = getTodayStr();
+        const monthPrefix = todayStr.slice(0, 7); // YYYY-MM
+
+        let totalToday = 0;
+        let totalMonth = 0;
+        let totalAll = 0;
+
+        earningsTableBody.innerHTML = '';
+
+        if (earnings.length === 0) {
+          earningsTableBody.innerHTML = `
+            <tr>
+              <td colspan="6" class="py-8 text-center text-xs text-slate-400 dark:text-slate-500">
+                まだ報酬の記録がありません。上のフォームから追加してください。
+              </td>
+            </tr>
+          `;
+        } else {
+          // Sort by date descending
+          const sorted = [...earnings].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+          sorted.forEach((entry) => {
+            const jpyVal = convertToJPY(entry.amount, entry.currency);
+            totalAll += jpyVal;
+            if (entry.date === todayStr) totalToday += jpyVal;
+            if (entry.date.startsWith(monthPrefix)) totalMonth += jpyVal;
+
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-700/40 transition';
+
+            const sym = CURRENCY_SYMBOLS[entry.currency] || '';
+            const origFormatted = entry.currency === 'JPY'
+              ? `${sym}${Math.round(entry.amount).toLocaleString('ja-JP')}`
+              : `${sym}${entry.amount.toFixed(2)}`;
+
+            tr.innerHTML = `
+              <td class="py-3 px-4 whitespace-nowrap text-slate-600 dark:text-slate-300 tabular-nums">${entry.date}</td>
+              <td class="py-3 px-4 whitespace-nowrap font-semibold text-slate-800 dark:text-slate-100">${entry.platform}</td>
+              <td class="py-3 px-4 whitespace-nowrap text-right font-mono text-slate-700 dark:text-slate-200">${origFormatted} <span class="text-[10px] text-slate-400">${entry.currency}</span></td>
+              <td class="py-3 px-4 whitespace-nowrap text-right font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">${formatJPY(jpyVal)}</td>
+              <td class="py-3 px-4 text-slate-600 dark:text-slate-300 max-w-xs truncate">${entry.memo || '-'}</td>
+              <td class="py-3 px-4 text-center">
+                <button type="button" data-del-id="${entry.id}" class="text-xs font-semibold text-rose-500 hover:text-rose-700 transition">削除</button>
+              </td>
+            `;
+
+            tr.querySelector('[data-del-id]').addEventListener('click', () => {
+              earnings = earnings.filter((e) => e.id !== entry.id);
+              saveJSON(KEYS.EARNINGS, earnings);
+              renderEarnings();
+              showToast('記録を削除しました', 'info');
+            });
+
+            earningsTableBody.appendChild(tr);
+          });
+        }
+
+        summaryToday.textContent = formatJPY(totalToday);
+        summaryMonth.textContent = formatJPY(totalMonth);
+        summaryAllTime.textContent = formatJPY(totalAll);
+      }
+
+      function onRateChange() {
+        rates = {
+          GBP: Math.max(1, parseFloat(rateGBP.value) || 195),
+          USD: Math.max(1, parseFloat(rateUSD.value) || 153),
+          EUR: Math.max(1, parseFloat(rateEUR.value) || 162),
+          JPY: 1
+        };
+        saveJSON(KEYS.RATES, rates);
+        renderEarnings();
+      }
+
+      rateGBP.addEventListener('change', onRateChange);
+      rateUSD.addEventListener('change', onRateChange);
+      rateEUR.addEventListener('change', onRateChange);
+
+      earningForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amountVal = parseFloat(inputAmount.value);
+        if (isNaN(amountVal) || amountVal <= 0) {
+          showToast('正しい金額を入力してください', 'warning');
+          return;
+        }
+        earnings.push({
+          id: Date.now(),
+          date: inputDate.value || getTodayStr(),
+          platform: inputPlatform.value,
+          currency: inputCurrency.value,
+          amount: amountVal,
+          memo: inputMemo.value.trim()
+        });
+        saveJSON(KEYS.EARNINGS, earnings);
+        inputAmount.value = '';
+        inputMemo.value = '';
+        renderEarnings();
+        showToast('報酬を記録しました！', 'success');
+      });
+
+      // CSV Export (UTF-8 with BOM for Excel compatibility)
+      btnExportCSV.addEventListener('click', () => {
+        if (earnings.length === 0) {
+          showToast('出力するデータがありません', 'warning');
+          return;
+        }
+        const header = ['日付', 'プラットフォーム', '通貨', '元金額', '円換算(JPY)', 'メモ'];
+        const rows = earnings.map((e) => [
+          e.date,
+          `"${(e.platform || '').replace(/"/g, '""')}"`,
+          e.currency,
+          e.amount,
+          Math.round(convertToJPY(e.amount, e.currency)),
+          `"${(e.memo || '').replace(/"/g, '""')}"`
+        ]);
+        const csvContent = '\uFEFF' + [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ai_trainer_earnings_${getTodayStr()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('CSVファイルをダウンロードしました', 'success');
+      });
+
+      renderEarnings();
+    })();
+  </script>
+</body>
+</html>
